@@ -37,3 +37,4 @@ Git → Jenkins → Build & Test Maven → Docker Build → Docker Push → Dép
 | Équipe | `/equipe` |
 | Projet | `/projet` |
 | Projet détaillé | `/projet-detaille` |
+Test pipeline Mon Dec  7 02:23:51 PM UTC 2026
