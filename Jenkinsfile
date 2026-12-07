@@ -8,6 +8,7 @@ pipeline {
         NETWORK    = 'devops-net'              // réseau Docker partagé par mysql et backend-app
         DB_NAME    = 'test_db'
         DB_PASS    = 'root'
+        DOCKERHUB_IMAGE = 'sloumakhaldi/backend-app'   // dépôt public sur Docker Hub
     }
 
     stages {
@@ -64,6 +65,21 @@ pipeline {
                 }
                 sh 'docker tag ${IMAGE}:${TAG} ${REGISTRY}/${IMAGE}:${TAG}'
                 sh 'docker push ${REGISTRY}/${IMAGE}:${TAG}'
+            }
+        }
+
+        stage('Docker Push Docker Hub') {
+            steps {
+                // identifiants Docker Hub stockés dans Jenkins (ID : dockerhub-credentials)
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                }
+                sh 'docker tag ${IMAGE}:${TAG} ${DOCKERHUB_IMAGE}:${TAG}'
+                sh 'docker tag ${IMAGE}:${TAG} ${DOCKERHUB_IMAGE}:${BUILD_NUMBER}'
+                sh 'docker push ${DOCKERHUB_IMAGE}:${TAG}'
+                sh 'docker push ${DOCKERHUB_IMAGE}:${BUILD_NUMBER}'
             }
         }
 
@@ -128,6 +144,7 @@ pipeline {
     post {
         always {
             sh 'docker logout ${REGISTRY} || true'
+            sh 'docker logout || true'
         }
         success {
             echo 'Pipeline CD terminé : backend-app est déployé sur http://192.168.33.10:8090'
