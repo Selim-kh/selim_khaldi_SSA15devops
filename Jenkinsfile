@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         // ID des identifiants Docker Hub créés dans Jenkins (Manage Jenkins > Credentials)
-        DOCKERHUB_CREDS = credentials('dockerhub-creds')
+        DOCKERHUB_CREDS = credentials('dockerhub-credentials')
         DOCKERHUB_USER  = "${DOCKERHUB_CREDS_USR}"
         TAG             = "${BUILD_NUMBER}"
     }
